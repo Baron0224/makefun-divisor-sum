@@ -16,7 +16,21 @@ _SMALL = _primes_below(1000)
 _BASES = (2, 325, 9375, 28178, 450775, 9780504, 1795265022)
 
 
+_PRIME_MEMO = {}
+
+
 def _is_prime(n):
+    # Memoised: the same large prime can recur as a factor of
+    # several inputs, and Miller-Rabin is the priciest test here.
+    hit = _PRIME_MEMO.get(n)
+    if hit is not None:
+        return hit
+    result = _is_prime_uncached(n)
+    _PRIME_MEMO[n] = result
+    return result
+
+
+def _is_prime_uncached(n):
     if n < 2:
         return False
     for p in _SMALL:
@@ -45,6 +59,9 @@ def _is_prime(n):
 
 
 def _brent(n, c):
+    # Local bindings keep the hot loop fast; the batch gcd every
+    # 128 steps is what makes Brent cheap on hard semiprimes.
+    _gcd = gcd
     y = 2
     r = 1
     q = 1
@@ -61,7 +78,7 @@ def _brent(n, c):
             for _ in range(min(m, r - k)):
                 y = (y * y + c) % n
                 q = q * (x - y) % n
-            g = gcd(q, n)
+            g = _gcd(q, n)
             k += m
         r <<= 1
     if g == n:
