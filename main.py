@@ -1,6 +1,6 @@
-import os,sys
+import os
 from math import gcd,isqrt
-P=[p for p in range(2,1000) if all(p%q for q in range(2,int(p**.5)+1))]
+P=[p for p in range(2,1000)if all(p%q for q in range(2,int(p**.5)+1))]
 def ip(n):
  for p in P:
   if p*p>n:return 1
@@ -25,9 +25,9 @@ def rho(n):
    k=0
    while k<r and g==1:
     ys=y
-    for _ in range(min(128,r-k)):
+    for _ in range(min(64,r-k)):
      y=(y*y+c)%n;q=q*(x-y)%n
-    g=gcd(q,n);k+=128
+    g=gcd(q,n);k+=64
    r*=2
   if g==n:
    g=1
@@ -37,8 +37,7 @@ def rho(n):
   c+=1
 def fc(n,f):
  if ip(n):f[n]=f.get(n,0)+1;return
- r=isqrt(n)
- if r*r==n:fc(r,f);fc(r,f);return
+ if(r:=isqrt(n))**2==n:fc(r,f);fc(r,f);return
  d=rho(n);fc(d,f);fc(n//d,f)
 def sg(x):
  f={}
@@ -47,25 +46,13 @@ def sg(x):
   while x%p<1:f[p]=f.get(p,0)+1;x//=p
  if x>1:fc(x,f)
  t=1
- for p,e in f.items():t*=(p**(e+1)-1)//(p-1)
+ for p,e in f.items():t*=(p**-~e-1)//(p-1)
  return t
 def solve(d):
- v=list(map(int,d.split()))
- if not v:return ''
- C={};o=[]
- for x in v[1:1+v[0]]:
-  if x not in C:C[x]=sg(x)
-  o.append(str(C[x]))
- return '\n'.join(o)+'\n'
-def main():
- a=sys.argv
- if len(a)>2:open(a[2],'w').write(solve(open(a[1],'rb').read()));return
- d='/input'
- ns=sorted(n for n in os.listdir(d) if n.endswith('.in')) if os.path.isdir(d) else []
- if ns:
-  p='/output/'+ns[0][:-3]+'.out'
-  open(p,'w').write(solve(open(d+'/'+ns[0],'rb').read()))
-  try:os.chmod(p,420)
-  except OSError:pass
- else:sys.stdout.write(solve(sys.stdin.buffer.read()))
-main()
+ v=[*map(int,d.split())];C={}
+ return'\n'.join(str(C.get(x)or C.setdefault(x,sg(x)))for x in v[1:1+v[0]])+'\n'if v else''
+d=os.getenv('MAKEFUN_INPUT_DIR','/input');o=os.getenv('MAKEFUN_OUTPUT_DIR','/output')
+n=[x for x in os.listdir(d)if x.endswith('.in')][0];p=o+'/'+n[:-3]+'.out'
+open(p,'w').write(solve(open(d+'/'+n,'rb').read()))
+try:os.chmod(p,420)
+except:pass
